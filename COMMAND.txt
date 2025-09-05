@@ -1,0 +1,99 @@
+! ------------------------
+! ACCESS SWITCH (2960)
+! ------------------------
+hostname COMP/LIB-ACCESS-SW
+enable secret VLAN 
+!
+interface range fa0/2 - 3
+ switchport mode access
+ switchport access vlan 10
+!
+interface range fa0/4 - 5
+ switchport mode access
+ switchport access vlan 30
+!
+interface fa0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+  switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30
+!
+vlan 10
+ name COMP-LAB
+vlan 20
+ name ADMIN
+vlan 30
+ name LIBRARY
+
+!
+ip default-gateway 10.0.0.1
+!
+end
+write memory
+
+! ------------------------
+! CORE SWITCH (3560)
+! ------------------------
+hostname ADMIN-CORE-SW
+enable secret VLAN 
+!
+interface fa0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30
+!
+interface fa0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30
+!
+interface FastEthernet0/5
+ switchport access vlan 20
+ switchport mode access
+!
+interface FastEthernet0/3 - 4
+ switchport access vlan 10
+ switchport mode access
+!
+end
+write memory
+
+! ------------------------
+! EDGE ROUTER (2911)
+! ------------------------
+hostname TELNET-EDGE-R1
+enable secret VLAN 
+!
+interface gig0/1
+ no shutdown
+ ip address 192.168.1.2 255.255.255.0
+!
+interface Gig0/0.10
+ encapsulation dot1q 10
+ encapsulation dot1Q 10 native
+ ip address 10.0.0.1 255.255.255.192
+!
+interface Gig0/0.20
+ encapsulation dot1q 20
+ encapsulation dot1Q 20 native
+ ip address 10.0.0.65 255.255.255.192
+!
+interface Gig0/0.30
+ encapsulation dot1q 30
+ encapsulation dot1Q 30 native
+ ip address 10.0.0.129 255.255.255.192
+!
+
+!
+ip route 0.0.0.0 0.0.0.0 192.168.1.1
+!
+! Enable MD5 Authentication (example with OSPF/EIGRP if used)
+router ospf 1
+ router-id 1.1.1.1
+ network 10.0.0.0 0.0.0.255 area 0
+ area 0 authentication message-digest
+!
+end
+write memory
